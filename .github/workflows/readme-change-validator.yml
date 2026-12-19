@@ -3,6 +3,8 @@ name: README Change Validator
 on:
   pull_request:
     paths:
+      - '.github/workflows/update-readme.yml'
+      - '.github/workflows/readme-change-validator.yml'
       - 'README.md'
       - 'src/README_template.md'
       - 'src/pull_available_models.py'
@@ -11,7 +13,25 @@ permissions:
   issues: write
 
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check workflow syntax
+        run: |
+          curl -fsSL --retry 3 --max-time 60 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o lint.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  lint.tar.gz" | sha256sum -c -
+          tar -xzf lint.tar.gz actionlint
+          ./actionlint -shellcheck= -pyflakes= .github/workflows/update-readme.yml
+
   check-readme-changes:
+    timeout-minutes: 5
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     
@@ -19,6 +39,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          persist-credentials: false
           fetch-depth: 0  # Fetch all history to compare changes
 
       - name: Get changed files
