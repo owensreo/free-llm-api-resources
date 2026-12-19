@@ -1,12 +1,13 @@
 name: Update README
 
 on:
-  schedule:
-    - cron: "0 0 * * *"
+  # The inherited Google identity is not available on this fork.
   workflow_dispatch:
 
 jobs:
   update-readme:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     permissions:
       contents: write
